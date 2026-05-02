@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Users ---
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId);
+
+      // --- Nested API Keys ---
+      match /api_keys/{keyId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // --- Chats & Sessions ---
+      match /chats/{chatId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // --- Custom AIs ---
+    match /custom_ais/{aiId} {
+      function isValidCustomAI(data) {
+        return data.keys().hasAll(['name', 'systemPrompt', 'creatorId', 'isPublic']) &&
+               data.name is string && data.name.size() <= 100 &&
+               data.systemPrompt is string && data.systemPrompt.size() <= 5000 &&
+               data.creatorId == request.auth.uid;
+      }
+
+      allow list: if resource.data.isPublic == true || (isSignedIn() && resource.data.creatorId == request.auth.uid);
+      allow get: if resource.data.isPublic == true || (isSignedIn() && resource.data.creatorId == request.auth.uid);
+      
+      allow create: if isSignedIn() && isValidCustomAI(request.resource.data);
+      
+      allow update: if isSignedIn() && 
+                    resource.data.creatorId == request.auth.uid && 
+                    isValidCustomAI(request.resource.data) &&
+                    request.resource.data.creatorId == resource.data.creatorId;
+                    
+      allow delete: if isSignedIn() && resource.data.creatorId == request.auth.uid;
+    }
+  }
+}

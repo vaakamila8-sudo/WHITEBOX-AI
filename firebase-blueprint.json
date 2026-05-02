@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "isPremium": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email"]
+    },
+    "CustomAI": {
+      "title": "Custom AI Agent",
+      "description": "A custom AI agent created in the Whitebox Lab",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "systemPrompt": { "type": "string" },
+        "language": { "type": "string" },
+        "icon": { "type": "string" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "name", "systemPrompt"]
+    },
+    "UserAPIKey": {
+      "title": "User API Key",
+      "description": "Storage for user-provided API keys for personal model usage",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "keyName": { "type": "string" },
+        "keyValue": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "keyName", "keyValue"]
+    },
+    "ChatSession": {
+      "title": "Chat Session",
+      "description": "History of AI conversations",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "language": { "type": "string" },
+        "messages": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "CodeSession": {
+      "title": "Code Session",
+      "description": "Saved coding lab drafts",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "language": { "type": "string" },
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/custom_ais/{aiId}": {
+      "schema": "CustomAI",
+      "description": "Custom AI definitions created by users"
+    },
+    "/users/{userId}/api_keys/{keyId}": {
+      "schema": "UserAPIKey",
+      "description": "User personal API keys"
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "AI Conversations"
+    },
+    "/users/{userId}/code_sessions/{sessionId}": {
+      "schema": "CodeSession",
+      "description": "Saved coding lab projects"
+    }
+  }
+}
